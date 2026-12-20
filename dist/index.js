@@ -4,7 +4,7 @@ import os__default, { homedir } from 'os';
 import * as crypto$1 from 'crypto';
 import crypto__default, { createHash, createHmac } from 'crypto';
 import * as fs from 'fs';
-import fs__default, { promises } from 'fs';
+import fs__default, { promises, realpathSync } from 'fs';
 import path, { sep, join } from 'path';
 import http, { request as request$3 } from 'http';
 import https from 'https';
@@ -35,7 +35,7 @@ import require$$5$3 from 'string_decoder';
 import 'child_process';
 import 'timers';
 import stream, { Readable as Readable$1 } from 'stream';
-import require$$0$7, { parse as parse$1 } from 'url';
+import require$$0$7, { parse as parse$1, pathToFileURL } from 'url';
 import http2 from 'http2';
 import require$$1$7 from 'tty';
 import zlib from 'zlib';
@@ -61716,6 +61716,15 @@ const SESSION = {
     ]
 };
 
+// True when Node was started with this file, also on Windows and through symlinks.
+function isMainModule() {
+    try {
+        return import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href;
+    } catch {
+        return false;
+    }
+}
+
 const deviceFarm = new DeviceFarmClient();
 
 async function getProjectArn(projectArn) {
@@ -61843,7 +61852,7 @@ async function run() {
 }
 
 /* istanbul ignore next */
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (isMainModule()) {
     run();
 }
 
