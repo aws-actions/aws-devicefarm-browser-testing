@@ -7,9 +7,20 @@ import {
     CreateTestGridUrlCommand,
 } from "@aws-sdk/client-device-farm";
 import fs from "fs/promises";
+import { realpathSync } from "fs";
 import * as core from "@actions/core";
 import axios from "axios";
 import { INPUTS, OUTPUTS, MODE, SESSION } from "./constants.js";
+import { pathToFileURL } from "url";
+
+// True when Node was started with this file, also on Windows and through symlinks.
+function isMainModule() {
+    try {
+        return import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href;
+    } catch {
+        return false;
+    }
+}
 
 const deviceFarm = new DeviceFarmClient();
 
@@ -142,6 +153,6 @@ export {
 };
 
 /* istanbul ignore next */
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (isMainModule()) {
     run();
 }
